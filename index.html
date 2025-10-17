@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Astatine</title>
+<link rel="icon" type="image/png" href="A.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+
+  /* THEME VARIABLES */
+  :root {
+    --bg-color:#1a1a2e;
+    --text-color:#fff;
+    --sidebar-bg:#111;
+    --accent-color:#9b59b6;
+    --overlay-bg:rgba(0,0,0,0.3);
+    --header-bg:rgba(17,17,17,0.9);
+    --card-bg:rgba(255,255,255,0.05);
+    --card-border:var(--accent-color);
+    --card-hover-shadow:rgba(155,89,182,0.8);
+    --particle-color:255,255,255;
+  }
+
+  [data-theme="light"] {
+    --bg-color:#f5f5f5;
+    --text-color:#111;
+    --sidebar-bg:#fff;
+    --accent-color:#9b59b6;
+    --overlay-bg:rgba(255,255,255,0.3);
+    --header-bg:rgba(255,255,255,0.9);
+    --card-bg:rgba(0,0,0,0.05);
+    --card-hover-shadow:rgba(155,89,182,0.4);
+    --particle-color:0,0,0;
+  }
+
+  [data-theme="dark"] {
+    --bg-color:#0d0d0d;
+    --text-color:#fff;
+    --sidebar-bg:#111;
+    --accent-color:#9b59b6;
+    --overlay-bg:rgba(0,0,0,0.5);
+    --header-bg:rgba(17,17,17,0.95);
+    --card-bg:rgba(255,255,255,0.05);
+    --card-hover-shadow:rgba(155,89,182,0.9);
+    --particle-color:255,255,255;
+  }
+
+  /* NEW THEMES */
+  [data-theme="shock-yellow"] {
+    --bg-color:#fff8e1;
+    --text-color:#222;
+    --sidebar-bg:#f5f5dc;
+    --accent-color:#ffeb3b;
+    --overlay-bg:rgba(255,235,59,0.2);
+    --header-bg:rgba(255,235,59,0.1);
+    --card-bg:rgba(255,255,200,0.05);
+    --card-hover-shadow:rgba(255,235,59,0.6);
+    --particle-color:255,235,59;
+  }
+
+  [data-theme="rogue-red"] {
+    --bg-color:#2b0000;
+    --text-color:#ffcccc;
+    --sidebar-bg:#3a0000;
+    --accent-color:#e74c3c;
+    --overlay-bg:rgba(231,76,60,0.2);
+    --header-bg:rgba(58,0,0,0.8);
+    --card-bg:rgba(255,100,100,0.05);
+    --card-hover-shadow:rgba(231,76,60,0.8);
+    --particle-color:231,76,60;
+  }
+
+  [data-theme="matte-orange"] {
+    --bg-color:#111;
+    --text-color:#fff5e6;
+    --sidebar-bg:#1a1a1a;
+    --accent-color:#ff8c00;
+    --overlay-bg:rgba(255,140,0,0.2);
+    --header-bg:rgba(26,26,26,0.9);
+    --card-bg:rgba(255,140,0,0.05);
+    --card-hover-shadow:rgba(255,140,0,0.8);
+    --particle-color:255,140,0;
+  }
+
+  [data-theme="matte-white"] {
+    --bg-color:#000;
+    --text-color:#000;
+    --sidebar-bg:#111;
+    --accent-color:#ffffff;
+    --overlay-bg:rgba(255,255,255,0.1);
+    --header-bg:rgba(17,17,17,0.95);
+    --card-bg:rgba(255,255,255,0.05);
+    --card-hover-shadow:rgba(255,255,255,0.8);
+    --particle-color:255,255,255;
+  }
+
+  body {
+    overflow-x:hidden;
+    background:var(--bg-color);
+    color:var(--text-color);
+  }
+
+  canvas {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    z-index:-3;
+  }
+
+  .overlay {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:var(--overlay-bg);
+    backdrop-filter: blur(14px);
+    z-index:-2;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left:0;
+    top:0;
+    bottom:0;
+    width:220px;
+    background:var(--sidebar-bg);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding-top:50px;
+    z-index:2;
+    border-right: 2px solid var(--accent-color);
+  }
+
+  .logo {
+    font-size:2em;
+    font-weight:700;
+    color:var(--accent-color);
+    margin-bottom:30px;
+    text-align:center;
+  }
+
+  .sidebar button {
+    width:160px;
+    margin:10px 0;
+    padding:10px 0;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    background:var(--accent-color);
+    color:var(--text-color);
+    transition:0.3s;
+  }
+
+  .sidebar button:hover {
+    background:linear-gradient(90deg, #ffffff 0%, var(--accent-color) 100%);
+    color:#111;
+    box-shadow:0 0 15px var(--accent-color);
+  }
+
+  .sidebar-text {
+    width:80%;
+    margin-top:25px;
+    font-size:0.85em;
+    color:var(--text-color);
+    text-align:center;
+    line-height:1.5;
+    border-top:1px solid var(--accent-color);
+    padding-top:15px;
+  }
+
+  .sidebar-text strong {
+    color:var(--accent-color);
+    font-weight:600;
+  }
+
+  /* Header */
+  .header-bar {
+    position: fixed;
+    top:0;
+    left:220px;
+    right:0;
+    height:140px;
+    background: var(--header-bg);
+    backdrop-filter: blur(10px);
+    z-index:3;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding: 0 30px;
+    border-bottom:2px solid var(--accent-color);
+  }
+
+  .header-bar h1 {
+    font-size:2.5em;
+    font-weight:700;
+    color:var(--text-color);
+    text-shadow:0 0 8px rgba(0,0,0,0.5);
+    margin-bottom:5px;
+  }
+
+  .header-bar #typed-text {
+    color:var(--accent-color);
+    text-shadow:0 0 8px var(--accent-color), 0 0 15px rgba(155,89,182,0.5);
+  }
+
+  .header-bar p {
+    color:var(--text-color);
+    font-size:1.1em;
+  }
+
+  @keyframes glowPulse {
+    0% { text-shadow:0 0 8px var(--accent-color),0 0 15px rgba(155,89,182,0.5);}
+    50% { text-shadow:0 0 14px var(--accent-color),0 0 30px rgba(155,89,182,0.7);}
+    100% { text-shadow:0 0 8px var(--accent-color),0 0 15px rgba(155,89,182,0.5);}
+  }
+
+  .carousel-section {
+    margin-left:240px;
+    margin-top:140px;
+    padding:20px;
+  }
+
+  .game-count {
+    font-size:1.2em;
+    font-weight:700;
+    color:var(--accent-color);
+    animation:glowPulse 1.5s infinite alternate;
+    margin-bottom:15px;
+  }
+
+  .carousel-container {
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+    gap:25px;
+    max-height:calc(100vh - 220px);
+    overflow-y:auto;
+  }
+
+  .carousel-container::-webkit-scrollbar {
+    width:8px;
+  }
+
+  .carousel-container::-webkit-scrollbar-thumb {
+    background:var(--accent-color);
+    border-radius:4px;
+  }
+
+  .game-card {
+    background:var(--card-bg);
+    border:2px solid var(--card-border);
+    border-radius:25px;
+    padding:20px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .game-card:hover {
+    transform:scale(1.05);
+    border-color:#fff;
+    box-shadow:0 0 25px var(--card-hover-shadow);
+  }
+
+  .game-card img {
+    width:160px;
+    height:160px;
+    border-radius:20px;
+    transition:transform 0.3s;
+  }
+
+  .game-card:hover img {
+    transform:scale(1.05);
+  }
+
+  .game-card p {
+    margin-top:12px;
+    font-weight:600;
+    font-size:1.05em;
+    color:var(--text-color);
+  }
+
+  .credits {
+    position:fixed;
+    bottom:10px;
+    left:240px;
+    right:20px;
+    background:var(--header-bg);
+    border:1px solid var(--accent-color);
+    border-radius:15px;
+    padding:10px 20px;
+    font-size:0.9em;
+    color:var(--text-color);
+    z-index:5;
+    text-align:center;
+  }
+
+  .credits a {
+    color:var(--accent-color);
+    text-decoration:none;
+    transition:0.3s;
+  }
+
+  .credits a:hover {
+    color:#fff;
+    text-shadow:0 0 10px var(--accent-color), 0 0 20px var(--accent-color);
+  }
+
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="overlay"></div>
+
+<div class="sidebar">
+  <div class="logo">Astatine</div>
+  <button onclick="window.location.href='settings.html'">Settings</button>
+  <div class="sidebar-text">
+    <p>
+      New games have been added to the library along with a new "Themes" setting.<br><br>
+      Expect major updates around <strong>Thanksgiving</strong> or <strong>winter break</strong>.<br><br>
+      <strong>Build:</strong> Alpha 1.5<br>
+      <strong>Status:</strong> Work in Progress (30% complete)
+    </p>
+  </div>
+</div>
+
+<div class="header-bar">
+  <h1>Welcome to <span id="typed-text"></span></h1>
+  <p>Select a game below or suggest one.</p>
+</div>
+
+<div class="carousel-section">
+  <div class="game-count" id="gameCount"></div>
+  <div class="carousel-container" id="carousel"></div>
+</div>
+
+<div class="credits">
+  © 2025 Astatine Project | Designed by
+  <a href="https://www.youtube.com/@crtdxrt" target="_blank">crtdxrt</a> |
+  Inspired by
+  <a href="https://how-to-get-into-college101.global.ssl.fastly.net" target="_blank">Red's Exploit Corner</a> |
+  Consider telling friends about this site, and report any bugs on my YouTube (gonna add a Report Bug Form soon)
+</div>
+
+<script>
+  // Apply saved theme
+  const savedTheme = localStorage.getItem('theme');
+  if(savedTheme){
+    if(savedTheme==='default') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+
+  // Typed text effect
+  const text = "Astatine ALPHA";
+  const typedSpan = document.getElementById("typed-text");
+  let i = 0;
+  function typeEffect(){
+    if(i < text.length){
+      typedSpan.innerHTML += text.charAt(i);
+      i++;
+      setTimeout(typeEffect,150);
+    } else {
+      typedSpan.style.animation="glowPulse 1.5s infinite alternate";
+    }
+  }
+  typeEffect();
+
+  // Game list
+  const games = [
+    { name:'Bitlife', img:'bitlife.png', link:'bitlife.html' },
+    { name:'Drive Mad', img:'drivemad.png', link:'drivemad.html' },
+    { name:'Friday Night Funkin', img:'fnf.png', link:'fnf.html' },
+    { name:'Geometry Dash Lite', img:'geomdashlite.png', link:'geomdashlite.html' },
+    { name:'Papas Pizzeria', img:'papapizzeria.png', link:'papapizzeria.html' },
+    { name:'Flash Emulator by crtdxrt', img:'dxrt-emu.png', link:'dxrtemu.html' },
+    { name:'Cuphead', img:'cuphead.png', link:'cuphead.html' },
+    { name:"Andy's Apple Farm", img:'aaf.png', link:'aaf.html' },
+    { name:"Baldi's Basics Plus", img:'bbplus.png', link:'baldiplus.html' },
+    { name:"Buckshot Roulette", img:'br.png', link:'s.html' },
+    { name:"Bendy and the Ink Machine", img:'batim.png', link:'bendy.html' },
+    { name:"Baldi's Basics Classic Remastered", img:'bbcr.png', link:'baldiremaster.html' },
+    { name:"Stickman Hook", img:'stickmanhook.png', link:'stickmanhook.html' },
+    { name:"Time Shooter 3", img:'ts3.png', link:'ts3.html' },
+    { name:"Eaglercraft 1.12", img:'eag1.12.png', link:'eaglercraft1.12.html' },
+    { name:"Throw Corn at Pedestrians Simulator", img:'tc.png', link:'throwc.html' },
+    { name:"People Playground", img:'pp.png', link:'pplplayground.html' },
+    { name:"Pico's School", img:'pico.png', link:'pico.html' },
+    { name:"Fancypants Adventure", img:'fancypants1.png', link:'fancypants.html' },
+    { name:"Newgrounds Rumble", img:'ngrumble.png', link:'ngrumble.html' }
+  ];
+
+  games.sort((a,b)=>a.name.localeCompare(b.name));
+
+  const carousel = document.getElementById('carousel');
+
+  // Suggest card
+  const suggestCard = document.createElement('div');
+  suggestCard.className = 'game-card';
+  suggestCard.onclick = ()=> window.open('https://docs.google.com/forms/d/e/1FAIpQLSdQ7NJteMMv1LPDKMUy9KmJ2k607OQvxXFGvpQ-jm5UPMhIcQ/viewform?usp=header');
+  suggestCard.innerHTML = `<img src="gform.png"><p>Suggest a Game</p>`;
+  carousel.appendChild(suggestCard);
+
+  games.forEach(game=>{
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.onclick = ()=> window.location.href = game.link;
+    card.innerHTML = `<img src="${game.img}"><p>${game.name}</p>`;
+    carousel.appendChild(card);
+  });
+
+  document.getElementById("gameCount").textContent = `Total Games: ${games.length}`;
+
+  // Particle animation
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let particles = [];
+  for(let i=0;i<180;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*3+1,
+      dx:(Math.random()-0.5)*1.2,
+      dy:(Math.random()-0.5)*1.2,
+      alpha:Math.random()*0.5+0.2,
+      phase:Math.random()*Math.PI*2
+    });
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.phase += 0.02;
+      ctx.beginPath();
+      ctx.arc(p.x+Math.sin(p.phase)*5, p.y+Math.cos(p.phase)*5, p.r, 0, Math.PI*2);
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--particle-color').trim();
+      ctx.fillStyle = `rgba(${color},${p.alpha})`;
+      ctx.fill();
+      p.x += p.dx;
+      p.y += p.dy;
+      if(p.x<0 || p.x>canvas.width) p.dx *= -1;
+      if(p.y<0 || p.y>canvas.height) p.dy *= -1;
+    });
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+  window.addEventListener('resize',()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
+
